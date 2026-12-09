@@ -1,0 +1,33 @@
+---
+import Sidebar from "./Sidebar.astro"
+import Footer from "./Footer.astro"
+
+interface Props {
+  activeCategory?: string
+  activeNav?: "search" | "blog" | "pricing" | "submit" | "about"
+}
+
+const { activeCategory, activeNav } = Astro.props as Props
+---
+
+<div class="app">
+  <Sidebar activeCategory={activeCategory} />
+  <div class="app-main">
+    <header class="topbar">
+      <button class="topbar-toggle" id="sidebar-toggle" type="button" aria-label="Open menu">☰</button>
+      <nav class="topbar-nav" aria-label="Primary navigation">
+        <a class:list={[{ active: activeNav === "search" }]} href="/search/">Search</a>
+        <a class:list={[{ active: activeNav === "blog" }]} href="/blog/">Blog</a>
+        <a class:list={[{ active: activeNav === "pricing" }]} href="/pricing/">Pricing</a>
+        <a class:list={[{ active: activeNav === "submit" }]} href="/submit/">Submit</a>
+      </nav>
+      <div class="topbar-right">
+        <a class="topbar-cta" href="/submit/">↗ Submit a Tool</a>
+      </div>
+    </header>
+    <main class="page">
+      <slot />
+    </main>
+    <Footer />
+  </div>
+</div>

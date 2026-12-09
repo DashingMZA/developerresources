@@ -1,0 +1,63 @@
+---
+import Layout from "../../layouts/Layout.astro"
+import AppShell from "../../components/AppShell.astro"
+import { blogPosts } from "../../data/blog"
+import { categories, resources } from "../../data/resources"
+
+export function getStaticPaths() {
+  return blogPosts.map((post) => ({ params: { slug: post.slug }, props: { post } }))
+}
+
+const { post } = Astro.props
+const category = categories.find((entry) => entry.id === post.categoryId)!
+const tools = resources
+  .filter((resource) => resource.category === post.categoryId)
+  .sort((first, second) => Number(Boolean(second.featured)) - Number(Boolean(first.featured)) || first.name.localeCompare(second.name))
+const formatDate = (value: string) =>
+  new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric" }).format(new Date(`${value}T12:00:00Z`))
+---
+
+<Layout
+  title={`${post.title} | DeveloperResources`}
+  description={post.excerpt}
+  canonical={`/blog/${post.slug}`}
+  type="article"
+>
+  <AppShell activeNav="blog">
+    <div class="page-narrow">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Directory</a><span>/</span>
+        <a href="/blog/">Blog</a><span>/</span>
+        <strong>{post.title}</strong>
+      </nav>
+
+      <article class="post-body">
+        <div class="page-head">
+          <p><time datetime={post.date}>{formatDate(post.date)}</time> · <a href={`/categories/${category.id}`} style="color: var(--blue);">{category.name.en}</a></p>
+          <h1>{post.title}</h1>
+          <p>{post.excerpt}</p>
+        </div>
+
+        {post.intro.map((paragraph) => <p>{paragraph}</p>)}
+
+        <h2>The tools</h2>
+        <ul class="tool-links">
+          {tools.map((resource) => (
+            <li>
+              <a href={`/tools/${resource.slug}`}>{resource.name}{resource.featured ? " ★" : ""}</a>
+              <p>{resource.description.en}</p>
+              <span class="free-note">Free tier: {resource.freeTier.en}</span>
+            </li>
+          ))}
+        </ul>
+
+        <h2>How to choose</h2>
+        {post.outro.map((paragraph) => <p>{paragraph}</p>)}
+
+        <p style="margin-top: 28px;">
+          <a class="btn-primary" href={`/categories/${category.id}`}>Browse all {category.name.en} tools →</a>
+        </p>
+      </article>
+    </div>
+  </AppShell>
+</Layout>

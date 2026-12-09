@@ -1,0 +1,72 @@
+---
+import Layout from "../layouts/Layout.astro"
+import AppShell from "../components/AppShell.astro"
+import { categories, resources, sourceReviewedAt } from "../data/resources"
+
+const reviewedDate = new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric" }).format(
+  new Date(`${sourceReviewedAt}T12:00:00Z`),
+)
+---
+
+<Layout
+  title="About DeveloperResources"
+  description="DeveloperResources is a curated directory of genuinely useful free developer tools, APIs, hosting, databases, AI models and more."
+  canonical="/about/"
+>
+  <AppShell activeNav="about">
+    <div class="page-narrow">
+      <div class="page-head">
+        <h1>About DeveloperResources</h1>
+        <p>DeveloperResources is a curated discovery platform for free developer tools, APIs and SaaS products. We help developers find useful tools faster — and give tool owners a clear way to submit listings for review.</p>
+      </div>
+
+      <article class="post-body">
+        <h2>What this directory is</h2>
+        <p>
+          DeveloperResources lists {resources.length} tools across {categories.length} categories — hosting, databases,
+          AI, authentication, email, monitoring, CI/CD, analytics, APIs, design, security, teamwork, content and media.
+          Every listing focuses on products with a practical free tier, not just a short trial, and makes their limits,
+          access requirements and current pricing pages easy to find.
+        </p>
+        <p>Catalog last reviewed: {reviewedDate}. We review the catalog regularly, adding useful discoveries and removing products whose free offer is no longer relevant.</p>
+
+        <h2>How listings are chosen</h2>
+        <p>
+          We prioritize reliable tools with a free plan that is genuinely useful for building, learning or launching a
+          real project. Listings are reviewed manually for quality, category fit, clarity and whether the destination
+          website appears active and reachable.
+        </p>
+
+        <h2>How submissions work</h2>
+        <p>
+          Tool owners can submit a listing from the <a href="/submit/">Submit page</a>. We offer free, featured and
+          extended submission options — see <a href="/pricing/">Pricing</a> for the comparison. Featured placement may
+          improve directory visibility and review priority, but it does not guarantee approval.
+        </p>
+
+        <h2>Data source &amp; attribution</h2>
+        <p>
+          The directory data comes from <a href="https://github.com/midudev/itsfree.dev" target="_blank" rel="noreferrer">itsfree.dev</a>,
+          a curated bilingual directory of free tools for developers. DeveloperResources is a separate project that
+          re-presents that catalog in a new design; the source project and its authors are credited in the footer.
+        </p>
+        <p>
+          This site's own code lives at{" "}
+          <a href="https://github.com/DashingMZA/developerresources" target="_blank" rel="noreferrer">github.com/DashingMZA/developerresources</a>.
+        </p>
+
+        <h2>A note on free tiers</h2>
+        <p>
+          “Free” here means a useful free tier with real limits — usage, storage or team caps apply. Always confirm
+          current limits with the provider before making a production decision.
+        </p>
+
+        <p style="margin-top: 28px;">
+          <a class="btn-primary" href="/">Explore all tools →</a>
+          {" "}
+          <a class="btn-outline" href="/submit/">Submit a Tool</a>
+        </p>
+      </article>
+    </div>
+  </AppShell>
+</Layout>

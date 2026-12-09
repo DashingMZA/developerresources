@@ -1,0 +1,201 @@
+---
+import Layout from "../layouts/Layout.astro"
+import AppShell from "../components/AppShell.astro"
+import ToolCard from "../components/ToolCard.astro"
+import DirectoryScripts from "../components/DirectoryScripts.astro"
+import CategoryIcon from "../components/CategoryIcon.astro"
+import { categories, resources, sourceReviewedAt } from "../data/resources"
+
+interface Props {
+  categoryId?: string
+}
+
+const { categoryId } = Astro.props as Props
+const selectedCategory = categoryId ? categories.find((category) => category.id === categoryId) : undefined
+const pagePath = selectedCategory ? `/categories/${selectedCategory.id}` : "/"
+
+const pageResources = selectedCategory
+  ? resources.filter((resource) => resource.category === selectedCategory.id)
+  : resources
+const featuredResources = pageResources.filter((resource) => resource.featured)
+const latestResources = pageResources
+  .filter((resource) => !resource.featured)
+  .sort((first, second) => first.name.localeCompare(second.name))
+
+const pageTitle = selectedCategory
+  ? `Best free ${selectedCategory.name.en} tools for developers | DeveloperResources`
+  : "DeveloperResources — Free tools for developers"
+const pageDescription = selectedCategory
+  ? `A curated selection of genuinely useful free ${selectedCategory.name.en.toLowerCase()} tools and services for developers.`
+  : "A curated directory of genuinely useful free developer tools, APIs, hosting, databases, AI models and more."
+const heroTitle = selectedCategory
+  ? `Best free ${selectedCategory.name.en} tools`
+  : "Discover the Best Free Developer Tools"
+const heroCopy = selectedCategory
+  ? pageDescription
+  : "Explore our curated directory of free developer tools and services, including hosting, databases, AI models, authentication, APIs, design tools and productivity software. Find powerful tools to build more and spend less."
+const reviewedDate = new Intl.DateTimeFormat("en", { month: "short", year: "numeric" }).format(
+  new Date(`${sourceReviewedAt}T12:00:00Z`),
+)
+
+const siteUrl = "https://developerresources.pages.dev"
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      name: "DeveloperResources",
+      url: siteUrl,
+      description: pageDescription,
+      inLanguage: "en",
+      publisher: { "@type": "Organization", name: "DeveloperResources", url: siteUrl },
+    },
+    {
+      "@type": "CollectionPage",
+      "@id": `${siteUrl}${pagePath}#directory`,
+      url: `${siteUrl}${pagePath}`,
+      name: pageTitle,
+      description: pageDescription,
+      dateModified: sourceReviewedAt,
+      isPartOf: { "@id": `${siteUrl}/#website` },
+      mainEntity: {
+        "@type": "ItemList",
+        numberOfItems: pageResources.length,
+        itemListElement: pageResources.map((resource, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: resource.name,
+          url: `${siteUrl}/tools/${resource.slug}`,
+        })),
+      },
+    },
+  ],
+}
+
+const faqEntries = [
+  {
+    question: "Are all these tools completely free?",
+    answer: "Every product listed offers a useful free tier, but it may include usage, storage or team limits. It is not the same as an unlimited free product.",
+  },
+  {
+    question: "Do I need a credit card?",
+    answer: "Most resources do not require one. Every listing clearly identifies when a card is needed to unlock the complete free allowance.",
+  },
+  {
+    question: "How often is the directory updated?",
+    answer: "The catalog is reviewed regularly, adding useful discoveries and removing products whose free offer is no longer relevant.",
+  },
+  {
+    question: "How do you choose what gets listed?",
+    answer: "We prioritize reliable tools with a free plan that is genuinely useful for building, learning or launching a real project.",
+  },
+  {
+    question: "Can I use these services in production?",
+    answer: "Often yes, especially for small apps. Check current limits, support, data location and upgrade costs with the provider before making a production decision.",
+  },
+]
+---
+
+<Layout title={pageTitle} description={pageDescription} canonical={pagePath}>
+  <AppShell activeCategory={selectedCategory?.id}>
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <h1 id="hero-title">{heroTitle}</h1>
+        <p class="lead">{heroCopy}</p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="/submit/">↗ Submit a Tool</a>
+        </div>
+      </div>
+      <div class="total-box" aria-label="Directory statistics">
+        <small>Total tools</small>
+        <strong>{pageResources.length}</strong>
+        <small>{selectedCategory ? selectedCategory.name.en : `${categories.length} categories · reviewed ${reviewedDate}`}</small>
+      </div>
+    </section>
+
+    <div class="search-panel">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+      <input
+        id="search-input"
+        type="search"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder={`Search ${pageResources.length} free resources...`}
+        aria-label="Search resources"
+      />
+      <kbd>/</kbd>
+    </div>
+
+    <div class="mobile-cats" aria-label="Resource categories">
+      <a class:list={[{ active: !selectedCategory }]} href="/">All</a>
+      {categories.map((category) => (
+        <a class:list={[{ active: selectedCategory?.id === category.id }]} href={`/categories/${category.id}`}>
+          <CategoryIcon name={category.icon} size={14} />
+          {category.name.en}
+        </a>
+      ))}
+    </div>
+
+    <div class="results-toolbar">
+      <p><strong><span id="results-count">{pageResources.length}</span></strong> resources found</p>
+      <div class="filter-pills" role="group" aria-label="Filter by access requirements">
+        <button type="button" class="filter-pill is-active" data-access-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="filter-pill" data-access-filter="no-card" aria-pressed="false">No card</button>
+        <button type="button" class="filter-pill" data-access-filter="no-signup" aria-pressed="false">No sign-up</button>
+      </div>
+    </div>
+
+    <div class="tool-grid" id="resource-grid">
+      {featuredResources.length > 0 && (
+        <div class="grid-heading" data-section-heading="featured">
+          <h2>Featured</h2>
+          <p>Hand-picked tools, highlighted before the full directory list.</p>
+        </div>
+      )}
+      {featuredResources.map((resource) => <ToolCard resource={resource} variant="featured" />)}
+      <div class="grid-heading" data-section-heading="latest">
+        <h2>{selectedCategory ? `All ${selectedCategory.name.en} tools` : "Latest"}</h2>
+        <p>{selectedCategory ? `${pageResources.length} free tools in this category.` : "Browse the rest of the directory."}</p>
+      </div>
+      {latestResources.map((resource) => <ToolCard resource={resource} variant="latest" />)}
+    </div>
+
+    <div class="empty-state" id="empty-state" hidden>
+      <h3>Nothing found in this corner.</h3>
+      <p>Try another search or explore all categories.</p>
+      <button id="reset-filters" type="button" class="btn-outline">Reset filters</button>
+    </div>
+
+    {!selectedCategory && (
+      <>
+        <section class="about-strip" id="about">
+          <div>
+            <p class="kicker">About</p>
+            <h2>Free should be easy to find.</h2>
+          </div>
+          <div>
+            <p>An independent directory built to make genuinely useful free tools easier to discover. We review every entry and keep the catalog focused on products developers can actually use — with their limits, access requirements and pricing pages easy to find.</p>
+            <p style="margin-top: 12px;"><a href="/about/" style="color: var(--blue);">More about the directory →</a></p>
+          </div>
+        </section>
+
+        <section class="section" id="faq" aria-labelledby="faq-title">
+          <h2 id="faq-title">Questions, answered.</h2>
+          <p class="sub">The small print, without making it small.</p>
+          <div class="faq-list">
+            {faqEntries.map((entry, index) => (
+              <details open={index === 0}>
+                <summary><span>{entry.question}</span></summary>
+                <p>{entry.answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      </>
+    )}
+  </AppShell>
+
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  <DirectoryScripts />
+</Layout>

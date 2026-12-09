@@ -1,0 +1,16 @@
+---
+import Layout from "../layouts/Layout.astro"
+import AppShell from "../components/AppShell.astro"
+---
+
+<Layout title="Page not found | DeveloperResources" description="This page does not exist on DeveloperResources." canonical="/404" noindex>
+  <AppShell>
+    <div class="error-page">
+      <h1>404</h1>
+      <p>This page does not exist — or it moved. Try the directory or search instead.</p>
+      <a class="btn-primary" href="/">Back to the directory</a>
+      {" "}
+      <a class="btn-outline" href="/search/">Search tools</a>
+    </div>
+  </AppShell>
+</Layout>

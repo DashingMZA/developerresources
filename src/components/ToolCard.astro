@@ -1,0 +1,63 @@
+---
+import { categories, getResourceFaviconUrl, type Resource } from "../data/resources"
+
+interface Props {
+  resource: Resource
+  variant?: "featured" | "latest"
+}
+
+const { resource, variant = "latest" } = Astro.props as Props
+const category = categories.find((entry) => entry.id === resource.category)!
+const faviconUrl = getResourceFaviconUrl(resource)
+const hostname = new URL(resource.url).hostname.replace(/^www\./, "")
+const initials = resource.name.split(/\s+/).map((word) => word[0]).join("").slice(0, 2).toUpperCase()
+const screenshotUrl = `https://api.sitelookeratter.com/screenshot?url=${encodeURIComponent(resource.url)}&device=desktop&format=webp&darkMode=true&removeCookies=true&blockAds=true&removeChat=true&removePopups=true`
+const searchable = [resource.name, resource.description.en, resource.freeTier.en, ...resource.tags, category.name.en].join(" ").toLowerCase()
+---
+
+<article
+  class:list={["tool-card", { "is-featured": variant === "featured" }]}
+  data-resource
+  data-category={resource.category}
+  data-access={resource.accessRequirement}
+  data-name={resource.name}
+  data-search={searchable}
+>
+  <div class="card-preview">
+    {variant === "featured" ? (
+      <>
+        <div class="preview-fallback" aria-hidden="true">
+          <img src={faviconUrl} alt="" loading="lazy" referrerpolicy="no-referrer" />
+          <strong>{resource.name}</strong>
+        </div>
+        <img
+          class="screenshot"
+          src={screenshotUrl}
+          alt={`Preview of the ${resource.name} website`}
+          loading="lazy"
+          decoding="async"
+          referrerpolicy="no-referrer"
+          onerror="this.remove()"
+        />
+        <span class="featured-badge">★ Featured</span>
+      </>
+    ) : (
+      <div class="preview-fallback" aria-hidden="true">
+        <img src={faviconUrl} alt="" loading="lazy" referrerpolicy="no-referrer" />
+        <strong>{resource.name}</strong>
+      </div>
+    )}
+  </div>
+  <div class="card-body">
+    <div class="card-identity">
+      <span class="card-logo" aria-hidden="true">
+        <img src={faviconUrl} alt="" width="28" height="28" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-initials={initials} onerror="this.outerHTML='<span class=initials>'+this.dataset.initials+'</span>'" />
+      </span>
+      <h3><a href={`/tools/${resource.slug}`}>{resource.name}</a></h3>
+    </div>
+    <p class="card-desc">{resource.description.en}</p>
+    <div class="card-category"><a href={`/categories/${category.id}`}>{category.name.en}</a></div>
+    <a class="domain-pill" href={resource.url} target="_blank" rel="noreferrer">{hostname} ↗</a>
+  </div>
+  <a class="card-link" href={`/tools/${resource.slug}`} aria-label={`Read about ${resource.name}`}></a>
+</article>

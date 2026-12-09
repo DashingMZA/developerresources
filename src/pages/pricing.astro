@@ -1,0 +1,90 @@
+---
+import Layout from "../layouts/Layout.astro"
+import AppShell from "../components/AppShell.astro"
+---
+
+<Layout
+  title="Submission Pricing – Featured & Extended Listings | DeveloperResources"
+  description="Compare free, featured and extended directory submission options for DeveloperResources."
+  canonical="/pricing/"
+>
+  <AppShell activeNav="pricing">
+    <div class="page-head">
+      <h1>Submission Pricing</h1>
+      <p>Compare featured and extended directory submission options. Every submission is reviewed manually — a paid option buys listing treatment and review priority, never guaranteed approval.</p>
+    </div>
+
+    <div class="tier-grid">
+      <div class="tier">
+        <h2>Free Submission</h2>
+        <div class="price">$0 <small>No monetary charge</small></div>
+        <p>Basic directory listing after approval.</p>
+        <ul>
+          <li>Standard directory listing</li>
+          <li>Review typically takes 3–7 days</li>
+          <li>Listing in one category</li>
+        </ul>
+        <a class="btn-outline" href="/submit/?plan=free">Submit for Free</a>
+      </div>
+
+      <div class="tier is-popular">
+        <span class="popular-tag">Most popular</span>
+        <h2>Featured Submission</h2>
+        <div class="price">$3.99 <small>Pay once</small></div>
+        <p>Featured directory listing after approval.</p>
+        <ul>
+          <li>Featured directory listing after approval</li>
+          <li>Priority review</li>
+          <li>No badge or backlink required</li>
+          <li>Permanent dofollow backlink</li>
+          <li>One-time payment</li>
+        </ul>
+        <a class="btn-primary" href="/submit/?plan=featured">Submit with Featured</a>
+      </div>
+
+      <div class="tier">
+        <h2>Extended Submission</h2>
+        <div class="price">$9.99 <small>Pay once</small></div>
+        <p>Everything in Featured, plus a backlink starter kit.</p>
+        <ul>
+          <li>Featured directory listing after approval</li>
+          <li>Priority review</li>
+          <li>No badge or backlink required</li>
+          <li>Permanent dofollow backlink</li>
+          <li>Complimentary 800+ site external backlink form for self-submission</li>
+        </ul>
+        <a class="btn-outline" href="/submit/?plan=extended">Submit with Extended</a>
+      </div>
+    </div>
+
+    <div class="note-box">
+      <strong>No checkout on this site yet.</strong> Payments are not collected on this page — after you submit, the chosen listing option is confirmed during manual review. The Extended backlink form is for your own use; we do not submit to external sites on your behalf, and acceptance or dofollow links are not guaranteed.
+    </div>
+
+    <section class="section" aria-labelledby="pricing-faq">
+      <h2 id="pricing-faq">Everything you need to know about submitting your tool</h2>
+      <div class="faq-list">
+        <details open>
+          <summary><span>What is the difference between the submission plans?</span></summary>
+          <p>Free submissions include a standard listing after approval. Featured submissions include a highlighted listing card, stronger directory visibility and priority review. Extended submissions add a complimentary 800+ site external backlink form for self-submission.</p>
+        </details>
+        <details>
+          <summary><span>How long does review take?</span></summary>
+          <p>Free submissions typically take 3–7 days to review. Paid submissions receive priority review, but all submissions still go through manual review.</p>
+        </details>
+        <details>
+          <summary><span>What types of tools can I submit?</span></summary>
+          <p>You can submit developer tools, APIs, SaaS products and software with a genuinely useful free tier that meet our directory quality standards.</p>
+        </details>
+        <details>
+          <summary><span>Does a paid submission guarantee approval?</span></summary>
+          <p>No. Featured placement may improve directory visibility and review priority, but it does not guarantee approval. All submissions are still reviewed manually for quality, category fit, clarity and overall relevance.</p>
+        </details>
+        <details>
+          <summary><span>What is not accepted?</span></summary>
+          <p>We do not accept listings for NSFW or explicit sexual content, face-swap or deepfake tools, impersonation tools, synthetic voice-cloning products, dating or flirting assistants, romantic companion tools, or misleading claims of endorsement or affiliation.</p>
+        </details>
+      </div>
+    </section>
+  </AppShell>
+</Layout>

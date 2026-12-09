@@ -1,0 +1,32 @@
+---
+import Layout from "../../layouts/Layout.astro"
+import AppShell from "../../components/AppShell.astro"
+import { blogPosts } from "../../data/blog"
+
+const formatDate = (value: string) =>
+  new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric" }).format(new Date(`${value}T12:00:00Z`))
+---
+
+<Layout
+  title="Blog | DeveloperResources"
+  description="Notes and roundups from the DeveloperResources directory — the best free tools in each category, drawn from the catalog."
+  canonical="/blog/"
+>
+  <AppShell activeNav="blog">
+    <div class="page-head">
+      <h1>Blog</h1>
+      <p>Notes and roundups from the directory. Every roundup is drawn from the catalog — no invented tools, no sponsored picks.</p>
+    </div>
+
+    <div class="post-list">
+      {blogPosts.map((post) => (
+        <article class="post-card">
+          <time datetime={post.date}>{formatDate(post.date)}</time>
+          <h2><a href={`/blog/${post.slug}`}>{post.title}</a></h2>
+          <p>{post.excerpt}</p>
+          <p style="margin-top: 12px;"><a href={`/blog/${post.slug}`} style="color: var(--blue);">Read the roundup →</a></p>
+        </article>
+      ))}
+    </div>
+  </AppShell>
+</Layout>

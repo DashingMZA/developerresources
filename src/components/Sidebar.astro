@@ -1,0 +1,44 @@
+---
+import LogoMark from "./LogoMark.astro"
+import CategoryIcon from "./CategoryIcon.astro"
+import { categories, resources } from "../data/resources"
+
+interface Props {
+  activeCategory?: string
+}
+
+const { activeCategory } = Astro.props as Props
+const categoryCounts = new Map(
+  categories.map((category) => [
+    category.id,
+    resources.filter((resource) => resource.category === category.id).length,
+  ]),
+)
+---
+
+<aside class="sidebar" aria-label="Browse categories">
+  <a class="sidebar-brand" href="/" aria-label="DeveloperResources home">
+    <LogoMark />
+    <span class="brand-name">Developer<span>Resources</span></span>
+  </a>
+
+  <a class:list={["sidebar-all", { active: !activeCategory }]} href="/">
+    <CategoryIcon name="layout-grid" size={16} />
+    <span>All Tools</span>
+    <span class="count">({resources.length})</span>
+  </a>
+
+  <div class="sidebar-label">Categories</div>
+  <ul class="sidebar-list">
+    {categories.map((category) => (
+      <li>
+        <a class:list={[{ active: activeCategory === category.id }]} href={`/categories/${category.id}`}>
+          <CategoryIcon name={category.icon} size={16} />
+          <span>{category.name.en}</span>
+          <span class="count">{categoryCounts.get(category.id)}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</aside>
+<div class="sidebar-backdrop" aria-hidden="true"></div>

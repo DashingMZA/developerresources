@@ -1,0 +1,243 @@
+---
+import Layout from "../../layouts/Layout.astro"
+import AppShell from "../../components/AppShell.astro"
+import ToolCard from "../../components/ToolCard.astro"
+import { Code } from "astro:components"
+import { categories, getResourceFaviconUrl, resources, sourceReviewedAt, type Resource } from "../../data/resources"
+import { buildResourceDetail } from "../../data/resource-details"
+import { getCodeExample } from "../../data/code-examples"
+
+export function getStaticPaths() {
+  return resources.map((resource) => ({ params: { slug: resource.slug }, props: { resource } }))
+}
+
+interface Props {
+  resource: Resource
+}
+
+const { resource } = Astro.props as Props
+const detail = buildResourceDetail(resource)
+const codeExample = getCodeExample(resource.slug)
+const category = categories.find((entry) => entry.id === resource.category)!
+const accessLabels = {
+  "no-card": "No card required",
+  "no-signup": "No sign-up",
+  "card-for-full-limits": "Card for full limits",
+  "trial-only": "Trial only",
+} as const
+const accessLabel = accessLabels[resource.accessRequirement]
+const accessClass = resource.accessRequirement === "trial-only"
+  ? "is-trial"
+  : resource.accessRequirement === "card-for-full-limits"
+    ? "is-card"
+    : "is-free"
+const relatedResources = resources
+  .filter((candidate) => candidate.category === resource.category && candidate.slug !== resource.slug)
+  .map((candidate) => ({
+    resource: candidate,
+    affinity: candidate.tags.filter((tag) => resource.tags.includes(tag)).length + Number(Boolean(candidate.featured)),
+  }))
+  .sort((first, second) => second.affinity - first.affinity || first.resource.name.localeCompare(second.resource.name))
+  .slice(0, 4)
+  .map(({ resource }) => resource)
+const featuredResources = resources.filter((entry) => entry.featured && entry.slug !== resource.slug).slice(0, 4)
+const faviconUrl = getResourceFaviconUrl(resource)
+const hostname = new URL(resource.url).hostname
+const screenshotUrl = `https://api.sitelookeratter.com/screenshot?url=${encodeURIComponent(resource.url)}&device=desktop&format=webp&darkMode=true&removeCookies=true&blockAds=true&removeChat=true&removePopups=true`
+const reviewedDate = new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric" }).format(
+  new Date(`${sourceReviewedAt}T12:00:00Z`),
+)
+const pagePath = `/tools/${resource.slug}`
+const siteUrl = "https://developerresources.pages.dev"
+const pageUrl = `${siteUrl}${pagePath}`
+const pageDescription = `Review ${resource.name}'s free tier, current limits, pricing, access requirements, practical use cases and developer alternatives.`
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${pageUrl}#webpage`,
+      url: pageUrl,
+      name: `${resource.name} free tier, limits and pricing`,
+      description: pageDescription,
+      dateModified: sourceReviewedAt,
+      inLanguage: "en",
+      isPartOf: { "@id": `${siteUrl}/#website` },
+      mainEntity: { "@id": `${pageUrl}#software` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Directory", item: `${siteUrl}/` },
+        { "@type": "ListItem", position: 2, name: category.name.en, item: `${siteUrl}/categories/${category.id}` },
+        { "@type": "ListItem", position: 3, name: resource.name, item: pageUrl },
+      ],
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${pageUrl}#software`,
+      name: resource.name,
+      url: resource.url,
+      sameAs: resource.url,
+      applicationCategory: "DeveloperApplication",
+      applicationSubCategory: category.name.en,
+      operatingSystem: "Web",
+      description: resource.description.en,
+      isAccessibleForFree: resource.accessRequirement !== "trial-only",
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD", description: resource.freeTier.en, url: resource.pricingUrl },
+    },
+  ],
+}
+---
+
+<Layout title={`${resource.name} free tier & pricing | DeveloperResources`} description={pageDescription} canonical={pagePath} type="article">
+  <AppShell activeCategory={resource.category}>
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Directory</a><span>/</span>
+      <a href={`/categories/${category.id}`}>{category.name.en}</a><span>/</span>
+      <strong>{resource.name}</strong>
+    </nav>
+
+    <section class="detail-hero">
+      <span class="detail-logo">
+        <img src={faviconUrl} alt="" width="52" height="52" referrerpolicy="no-referrer" />
+      </span>
+      <div>
+        <h1>{resource.name}</h1>
+        <p class="tagline">{resource.description.en}</p>
+        <div class="meta-row">
+          <span class:list={["chip", accessClass]}>{accessLabel}</span>
+          <a class="chip" href={`/categories/${category.id}`}>{category.name.en}</a>
+          {resource.featured && <span class="chip">★ Featured</span>}
+        </div>
+      </div>
+      <div class="detail-actions">
+        <a class="btn-primary" href={resource.url} target="_blank" rel="noreferrer">Visit {resource.name} ↗</a>
+        <a class="btn-outline" href={resource.pricingUrl} target="_blank" rel="noreferrer">Pricing ↗</a>
+      </div>
+    </section>
+
+    <figure class="screenshot-figure">
+      <div class="browser-chrome" aria-hidden="true"><i></i><i></i><i></i><span>{hostname}</span></div>
+      <div class="screenshot-frame">
+        <div class="screenshot-fallback" aria-hidden="true">
+          <img src={faviconUrl} alt="" referrerpolicy="no-referrer" />
+          <strong>{resource.name}</strong>
+          <span data-preview-status>Loading website preview…</span>
+        </div>
+        <img data-screenshot src={screenshotUrl} alt={`Screenshot of the ${resource.name} website`} loading="eager" decoding="async" referrerpolicy="no-referrer" />
+      </div>
+      <figcaption><span>Website preview</span><a href={resource.url} target="_blank" rel="noreferrer">{hostname} ↗</a></figcaption>
+    </figure>
+
+    <div class="detail-layout">
+      <article class="detail-content">
+        <section aria-labelledby="about-resource">
+          <p class="kicker">Introduction</p>
+          <h2 id="about-resource">What is {resource.name}?</h2>
+          {detail.longDescription.en.map((paragraph) => <p>{paragraph}</p>)}
+        </section>
+
+        <section aria-labelledby="use-cases">
+          <p class="kicker">Key Features</p>
+          <h2 id="use-cases">Practical use cases</h2>
+          <ul class="checks">
+            {detail.useCases.en.map((useCase) => <li>{useCase}</li>)}
+          </ul>
+        </section>
+
+        <section aria-labelledby="example-title">
+          <p class="kicker">Try this first</p>
+          <h2 id="example-title">{detail.exampleTitle.en}</h2>
+          <ol class="steps">
+            {detail.exampleSteps.en.map((step, index) => (
+              <li><span class="num">{index + 1}</span><span>{step}</span></li>
+            ))}
+          </ol>
+        </section>
+
+        {codeExample && (
+          <section aria-labelledby="code-example-title">
+            <p class="kicker">Quick start</p>
+            <h2 id="code-example-title">{codeExample.title.en}</h2>
+            <p>{codeExample.description.en}</p>
+            <div class="code-window">
+              <div class="code-window-bar">
+                <span aria-hidden="true"><i></i><i></i><i></i></span>
+                <strong>{codeExample.filename}</strong>
+                <small>{codeExample.lang}</small>
+              </div>
+              <Code code={codeExample.code} lang={codeExample.lang} theme="github-dark" />
+            </div>
+          </section>
+        )}
+
+        <section aria-labelledby="before-choosing">
+          <p class="kicker">Read before using</p>
+          <h2 id="before-choosing">What to check before committing</h2>
+          <div class="caveat-list">
+            {detail.caveats.en.map((caveat) => <p>{caveat}</p>)}
+          </div>
+        </section>
+      </article>
+
+      <aside class="fact-panel">
+        <h3>Free plan at a glance</h3>
+        <div class:list={["chip", accessClass]}>{accessLabel}</div>
+        <p class="free-text"><strong>Included at no cost:</strong> {resource.freeTier.en}</p>
+        <dl>
+          <div><dt>Best for</dt><dd>{detail.idealFor.en}</dd></div>
+          <div><dt>Category</dt><dd>{category.name.en}</dd></div>
+          <div><dt>Last reviewed</dt><dd>{reviewedDate}</dd></div>
+        </dl>
+        <div class="card-tags">{resource.tags.map((tag) => <span>{tag}</span>)}</div>
+        <a class="btn-outline fact-link" href={resource.pricingUrl} target="_blank" rel="noreferrer">Check current pricing ↗</a>
+        <a class="btn-primary fact-link" href={resource.url} target="_blank" rel="noreferrer">Visit {resource.name} ↗</a>
+      </aside>
+    </div>
+
+    <section class="section" aria-labelledby="related-title">
+      <div class="section-head">
+        <div>
+          <h2 id="related-title">Alternative Tools</h2>
+          <p class="sub">More free {category.name.en.toLowerCase()} tools from the directory.</p>
+        </div>
+        <a href={`/categories/${category.id}`}>View the whole category →</a>
+      </div>
+      <div class="tool-grid">
+        {relatedResources.map((related) => <ToolCard resource={related} variant="latest" />)}
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="featured-title">
+      <div class="section-head">
+        <div>
+          <h2 id="featured-title">Featured Tools</h2>
+          <p class="sub">Hand-picked tools from across the directory.</p>
+        </div>
+        <a href="/">Browse all tools →</a>
+      </div>
+      <div class="tool-grid">
+        {featuredResources.map((featured) => <ToolCard resource={featured} variant="featured" />)}
+      </div>
+    </section>
+  </AppShell>
+
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  <script>
+    const initializeScreenshotPreviews = () => {
+      document.querySelectorAll<HTMLImageElement>("[data-screenshot]").forEach((image) => {
+        if (image.dataset.enhanced === "true") return
+        image.dataset.enhanced = "true"
+        image.addEventListener("error", () => {
+          image.classList.add("is-unavailable")
+          const status = image.parentElement?.querySelector<HTMLElement>("[data-preview-status]")
+          if (status) status.textContent = "Preview temporarily unavailable"
+        })
+      })
+    }
+
+    document.addEventListener("astro:page-load", initializeScreenshotPreviews)
+    initializeScreenshotPreviews()
+  </script>
+</Layout>

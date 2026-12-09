@@ -1,0 +1,46 @@
+---
+import LogoMark from "./LogoMark.astro"
+import { categories } from "../data/resources"
+---
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-col">
+      <a class="footer-brand" href="/">
+        <LogoMark />
+        <span class="brand-name">Developer<span>Resources</span></span>
+      </a>
+      <p>A curated directory of genuinely useful free developer tools, APIs, hosting, databases, AI models and more. Every listing has a real free tier — not just a short trial.</p>
+      <p>Always confirm current limits and pricing with the provider before production use.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Directory</h4>
+      <ul>
+        <li><a href="/">All Tools</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="/pricing/">Pricing</a></li>
+        <li><a href="/submit/">Submit a Tool</a></li>
+        <li><a href="/about/">About</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Categories</h4>
+      <ul>
+        {categories.slice(0, 6).map((category) => (
+          <li><a href={`/categories/${category.id}`}>{category.name.en}</a></li>
+        ))}
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Project</h4>
+      <ul>
+        <li><a href="https://github.com/DashingMZA/developerresources" target="_blank" rel="noreferrer">GitHub repository ↗</a></li>
+        <li><a href="https://github.com/midudev/itsfree.dev" target="_blank" rel="noreferrer">Directory data from itsfree.dev ↗</a></li>
+        <li><a href="/sitemap.xml">Sitemap</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    DeveloperResources — directory data from <a href="https://github.com/midudev/itsfree.dev" target="_blank" rel="noreferrer">itsfree.dev</a> · <a href="https://github.com/DashingMZA/developerresources" target="_blank" rel="noreferrer">github.com/DashingMZA/developerresources</a>
+  </div>
+</footer>

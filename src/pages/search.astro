@@ -1,0 +1,130 @@
+---
+import Layout from "../layouts/Layout.astro"
+import AppShell from "../components/AppShell.astro"
+import ToolCard from "../components/ToolCard.astro"
+import { resources } from "../data/resources"
+
+const sortedResources = [...resources].sort((first, second) => first.name.localeCompare(second.name))
+---
+
+<Layout
+  title="Search free developer tools | DeveloperResources"
+  description="Search all 145 free developer tools in the DeveloperResources directory by name, use case or technology."
+  canonical="/search/"
+>
+  <AppShell activeNav="search">
+    <div class="page-head">
+      <h1>Search tools</h1>
+      <p>Search all {resources.length} free tools by name, use case or technology.</p>
+    </div>
+
+    <div class="search-panel" style="margin-top: 0;">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+      <input
+        id="search-input"
+        type="search"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder={`Search ${resources.length} free resources...`}
+        aria-label="Search resources"
+      />
+      <kbd>/</kbd>
+    </div>
+
+    <div class="results-toolbar">
+      <p><strong><span id="results-count">{resources.length}</span></strong> resources found</p>
+      <div class="filter-pills" role="group" aria-label="Filter by access requirements">
+        <button type="button" class="filter-pill is-active" data-access-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="filter-pill" data-access-filter="no-card" aria-pressed="false">No card</button>
+        <button type="button" class="filter-pill" data-access-filter="no-signup" aria-pressed="false">No sign-up</button>
+      </div>
+    </div>
+
+    <div class="tool-grid" id="resource-grid">
+      {sortedResources.map((resource) => <ToolCard resource={resource} variant="latest" />)}
+    </div>
+
+    <div class="empty-state" id="empty-state" hidden>
+      <h3>Nothing found.</h3>
+      <p>Try another search or browse all categories.</p>
+      <button id="reset-filters" type="button" class="btn-outline">Reset filters</button>
+    </div>
+  </AppShell>
+
+  <script>
+    const normalizeSearch = (value: string) => value
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim()
+
+    function initializeSearchPage() {
+      const searchInput = document.querySelector<HTMLInputElement>("#search-input")
+      const resultsCount = document.querySelector<HTMLElement>("#results-count")
+      const emptyState = document.querySelector<HTMLElement>("#empty-state")
+      if (!searchInput || !resultsCount || !emptyState || searchInput.dataset.enhanced === "true") return
+      searchInput.dataset.enhanced = "true"
+
+      const resourceCards = [...document.querySelectorAll<HTMLElement>("#resource-grid [data-resource]")]
+      const accessButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-access-filter]")]
+      let activeAccessFilter = "all"
+
+      const applyFilters = () => {
+        const query = normalizeSearch(searchInput.value)
+        let visible = 0
+        resourceCards.forEach((card) => {
+          const access = card.dataset.access ?? "no-card"
+          let matchesAccess = true
+          if (activeAccessFilter === "no-card") matchesAccess = access === "no-card" || access === "no-signup"
+          else if (activeAccessFilter === "no-signup") matchesAccess = access === "no-signup"
+          const matchesSearch = !query || normalizeSearch(card.dataset.search ?? "").includes(query) || normalizeSearch(card.dataset.name ?? "").includes(query)
+          const show = matchesAccess && matchesSearch
+          card.hidden = !show
+          if (show) visible += 1
+        })
+        resultsCount.textContent = String(visible)
+        emptyState.hidden = visible !== 0
+      }
+
+      accessButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const filter = button.dataset.accessFilter ?? "all"
+          activeAccessFilter = activeAccessFilter === filter && filter !== "all" ? "all" : filter
+          accessButtons.forEach((btn) => {
+            const isActive = btn.dataset.accessFilter === activeAccessFilter
+            btn.classList.toggle("is-active", isActive)
+            btn.setAttribute("aria-pressed", isActive ? "true" : "false")
+          })
+          applyFilters()
+        })
+      })
+
+      searchInput.addEventListener("input", () => {
+        const url = new URL(window.location.href)
+        if (searchInput.value) url.searchParams.set("q", searchInput.value)
+        else url.searchParams.delete("q")
+        history.replaceState(null, "", url)
+        applyFilters()
+      })
+      document.querySelector("#reset-filters")?.addEventListener("click", () => {
+        searchInput.value = ""
+        activeAccessFilter = "all"
+        accessButtons.forEach((btn) => {
+          const isAll = btn.dataset.accessFilter === "all"
+          btn.classList.toggle("is-active", isAll)
+          btn.setAttribute("aria-pressed", isAll ? "true" : "false")
+        })
+        applyFilters()
+        searchInput.focus()
+      })
+
+      const initialQuery = new URLSearchParams(window.location.search).get("q")
+      if (initialQuery) searchInput.value = initialQuery
+      applyFilters()
+    }
+
+    document.addEventListener("astro:page-load", initializeSearchPage)
+    initializeSearchPage()
+  </script>
+</Layout>

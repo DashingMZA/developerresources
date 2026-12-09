@@ -1,0 +1,1 @@
+{"$schema":"./node_modules/wrangler/config-schema.json","assets":{"binding":"ASSETS","directory":"./dist","html_handling":"drop-trailing-slash","not_found_handling":"404-page"},"compatibility_date":"2026-07-19","main":"./src/worker.ts","name":"developerresources","preview_urls":false,"workers_dev":true}

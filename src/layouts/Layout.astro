@@ -1,0 +1,77 @@
+---
+import "../styles/global.css"
+import { ClientRouter } from "astro:transitions"
+
+export interface Props {
+  title: string
+  description?: string
+  canonical?: string
+  type?: "website" | "article"
+  noindex?: boolean
+}
+
+const {
+  title,
+  description = "A curated directory of genuinely useful free developer tools, APIs, hosting, databases, AI models and more.",
+  canonical,
+  type = "website",
+  noindex = false,
+} = Astro.props
+const siteUrl = Astro.site ?? new URL("https://developerresources.pages.dev")
+const requestedCanonical = canonical ?? Astro.url.pathname
+const canonicalPath = requestedCanonical === "/" ? "/" : requestedCanonical.replace(/\/+$/, "")
+const canonicalUrl = canonicalPath === "/" ? siteUrl.origin : new URL(canonicalPath, siteUrl).href
+const imageUrl = new URL("/og.svg", siteUrl).href
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="DeveloperResources" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#2563eb" />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content="DeveloperResources" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:alt" content="DeveloperResources — free tools for developers" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+    <ClientRouter fallback="animate" />
+  </head>
+  <body>
+    <slot />
+    <script>
+      document.addEventListener("click", (event) => {
+        const target = event.target
+        if (!(target instanceof Element)) return
+        const toggle = target.closest("#sidebar-toggle")
+        if (toggle) {
+          document.body.classList.toggle("sidebar-open")
+          return
+        }
+        if (target.closest(".sidebar a") || target.closest(".sidebar-backdrop")) {
+          document.body.classList.remove("sidebar-open")
+        }
+      })
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") document.body.classList.remove("sidebar-open")
+      })
+    </script>
+  </body>
+</html>

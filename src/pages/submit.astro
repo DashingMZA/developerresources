@@ -1,0 +1,143 @@
+---
+import Layout from "../layouts/Layout.astro"
+import AppShell from "../components/AppShell.astro"
+import { categories } from "../data/resources"
+---
+
+<Layout
+  title="Submit Your Tool | DeveloperResources"
+  description="Share your developer tool, API or SaaS product with the DeveloperResources directory. Choose a submission plan first, then complete the form."
+  canonical="/submit/"
+>
+  <AppShell activeNav="submit">
+    <div class="page-head">
+      <h1>Submit Your Tool</h1>
+      <p>Share your developer tool, API or SaaS product with our directory. Choose a submission plan first, then complete the guided form. Submissions open a GitHub issue for manual review — no account needed.</p>
+    </div>
+
+    <form class="form-card" id="submit-form">
+      <h2>1. Choose a plan</h2>
+      <p>Paid plans buy listing treatment and review priority — never guaranteed approval.</p>
+      <div class="plan-picker" role="radiogroup" aria-label="Submission plan">
+        <label class="plan-option">
+          <input type="radio" name="plan" value="free" checked />
+          <strong>Free — $0</strong>
+          <span>Basic listing · review in 3–7 days</span>
+        </label>
+        <label class="plan-option">
+          <input type="radio" name="plan" value="featured" />
+          <strong>Featured — $3.99 once</strong>
+          <span>Featured listing · priority review</span>
+        </label>
+        <label class="plan-option">
+          <input type="radio" name="plan" value="extended" />
+          <strong>Extended — $9.99 once</strong>
+          <span>Featured + backlink form</span>
+        </label>
+      </div>
+
+      <h2>2. Tool information</h2>
+      <p>All fields except contact email are required.</p>
+
+      <div class="field">
+        <label for="tool-name">Tool name</label>
+        <input id="tool-name" name="name" type="text" required maxlength="80" placeholder="e.g. Example API" />
+      </div>
+      <div class="field">
+        <label for="tool-url">Website URL</label>
+        <input id="tool-url" name="url" type="url" required placeholder="https://example.com" />
+      </div>
+      <div class="field">
+        <label for="tool-category">Category</label>
+        <select id="tool-category" name="category" required>
+          {categories.map((category) => (
+            <option value={category.name.en}>{category.name.en}</option>
+          ))}
+        </select>
+      </div>
+      <div class="field">
+        <label for="tool-description">One-line description</label>
+        <textarea id="tool-description" name="description" required maxlength="280" placeholder="What does it do, and what is free?"></textarea>
+      </div>
+      <div class="field">
+        <label for="tool-pricing">Pricing page URL</label>
+        <input id="tool-pricing" name="pricing" type="url" required placeholder="https://example.com/pricing" />
+      </div>
+      <div class="field">
+        <label for="tool-email">Contact email <small>(optional — for review questions)</small></label>
+        <input id="tool-email" name="email" type="email" placeholder="you@example.com" />
+      </div>
+
+      <button class="btn-primary" type="submit">Open submission on GitHub ↗</button>
+      <p style="margin-top: 14px; font-size: 13.5px; color: var(--muted);">
+        Submitting opens a prefilled GitHub issue in DashingMZA/developerresources — nothing is stored on this site.
+        Paid plans are confirmed during manual review; no payment is collected here.
+      </p>
+    </form>
+
+    <section class="section" aria-labelledby="submit-faq">
+      <h2 id="submit-faq">Submission FAQ</h2>
+      <div class="faq-list">
+        <details open>
+          <summary><span>What happens after I submit?</span></summary>
+          <p>Your submission opens as a GitHub issue. We review it manually for quality, category fit, clarity and whether the free tier is genuinely useful. Free submissions typically take 3–7 days; paid submissions get priority review.</p>
+        </details>
+        <details>
+          <summary><span>Are all developer tools eligible for listing?</span></summary>
+          <p>No. We do not accept listings for NSFW content, face-swap or deepfake tools, impersonation tools, synthetic voice-cloning products, dating assistants or romantic companion tools.</p>
+        </details>
+        <details>
+          <summary><span>Do featured submissions appear on the homepage?</span></summary>
+          <p>Featured submissions appear in directory sections with stronger visibility and highlighted listing cards, but they do not include guaranteed homepage placement.</p>
+        </details>
+      </div>
+    </section>
+  </AppShell>
+
+  <script>
+    function initializeSubmitForm() {
+      const form = document.querySelector<HTMLFormElement>("#submit-form")
+      if (!form || form.dataset.enhanced === "true") return
+      form.dataset.enhanced = "true"
+
+      const planFromUrl = new URLSearchParams(window.location.search).get("plan")
+      if (planFromUrl === "featured" || planFromUrl === "extended" || planFromUrl === "free") {
+        const radio = form.querySelector<HTMLInputElement>(`input[name="plan"][value="${planFromUrl}"]`)
+        if (radio) radio.checked = true
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault()
+        const data = new FormData(form)
+        const plan = String(data.get("plan") ?? "free")
+        const name = String(data.get("name") ?? "").trim()
+        const url = String(data.get("url") ?? "").trim()
+        const category = String(data.get("category") ?? "").trim()
+        const description = String(data.get("description") ?? "").trim()
+        const pricing = String(data.get("pricing") ?? "").trim()
+        const email = String(data.get("email") ?? "").trim()
+
+        const title = `[Submission] ${name} (${plan})`
+        const body = [
+          "## Tool submission",
+          "",
+          `- **Name:** ${name}`,
+          `- **Website:** ${url}`,
+          `- **Category:** ${category}`,
+          `- **Description:** ${description}`,
+          `- **Pricing page:** ${pricing}`,
+          `- **Plan:** ${plan}`,
+          email ? `- **Contact:** ${email}` : "",
+          "",
+          "<!-- Reviewed manually. Paid plans are confirmed during review; no payment is collected on the site. -->",
+        ].filter(Boolean).join("\n")
+
+        const issueUrl = `https://github.com/DashingMZA/developerresources/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`
+        window.open(issueUrl, "_blank", "noopener")
+      })
+    }
+
+    document.addEventListener("astro:page-load", initializeSubmitForm)
+    initializeSubmitForm()
+  </script>
+</Layout>

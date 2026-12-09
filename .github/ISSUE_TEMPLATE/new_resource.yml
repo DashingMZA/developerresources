@@ -1,0 +1,76 @@
+name: New tool
+description: Propose a free tool to add to the directory
+title: "[New tool]: "
+labels: ["new-resource"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A useful, ongoing free tier is required — a time-limited trial alone
+        does not qualify. Every submission is reviewed by hand.
+  - type: input
+    id: name
+    attributes:
+      label: Tool name
+      placeholder: Example
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Homepage URL
+      placeholder: https://example.com
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Hosting & deploy
+        - Data & backend
+        - AI & machine learning
+        - Auth & users
+        - Email & forms
+        - Monitoring
+        - CI/CD & code
+        - Analytics
+        - APIs & automation
+        - Design & UI
+        - Security
+        - Team & productivity
+        - Content & CMS
+        - Storage & media
+    validations:
+      required: true
+  - type: input
+    id: pricing
+    attributes:
+      label: Pricing or limits page
+      description: The most direct official page showing the free tier.
+      placeholder: https://example.com/pricing
+    validations:
+      required: true
+  - type: textarea
+    id: free-tier
+    attributes:
+      label: What is free?
+      description: The free allowance in your own words, with the real limits.
+      placeholder: 100 GB bandwidth per month, no credit card required.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is it worth listing?
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I checked the free tier on the provider's official pages
+          required: true
+        - label: The free tier is ongoing, not only a trial
+          required: true

@@ -1,0 +1,51 @@
+name: Bug report
+description: Report something broken on developerresources.cyou
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please check first that the problem is still
+        there on the live site, not just in a local build.
+  - type: input
+    id: page
+    attributes:
+      label: Page URL
+      description: The page where the bug happens.
+      placeholder: https://developerresources.cyou/tools/vercel
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you see, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What did you click or type before it broke?
+      placeholder: |
+        1. Go to ...
+        2. Click ...
+        3. See ...
+    validations:
+      required: false
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      description: e.g. Chrome 143 on Windows 11, or Safari on iPhone.
+      placeholder: Chrome on Windows
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I checked the live site, not just a local build
+          required: true

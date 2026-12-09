@@ -1,0 +1,35 @@
+name: Outdated info
+description: Report a free tier, price, or limit that is no longer correct
+title: "[Outdated]: "
+labels: ["outdated-info"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Tool page URL
+      description: The directory page with the wrong information.
+      placeholder: https://developerresources.cyou/tools/vercel
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong?
+      description: Quote the incorrect text if you can.
+    validations:
+      required: true
+  - type: textarea
+    id: correct
+    attributes:
+      label: What is correct now?
+      description: The current free tier, limit, or price.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: Official pricing or docs page proving the change.
+      placeholder: https://example.com/pricing
+    validations:
+      required: true

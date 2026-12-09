@@ -54,7 +54,7 @@ are kept in the data files, but the site itself is English-only.
 
 ## Run locally
 
-Requirements: Node.js 22 or newer and [pnpm](https://pnpm.io/).
+Requirements: Node.js 26 or newer and [pnpm](https://pnpm.io/).
 
 ```bash
 pnpm install
@@ -144,5 +144,4 @@ MIT license. Directory data comes from [itsfree.dev](https://github.com/midudev/
 
 ## License
 
-No license has been granted for this repository yet. Please open an issue before reusing
-substantial parts of the project.
+MIT — see [LICENSE](LICENSE) for the full text.

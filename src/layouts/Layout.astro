@@ -17,7 +17,7 @@ const {
   type = "website",
   noindex = false,
 } = Astro.props
-const siteUrl = Astro.site ?? new URL("https://developerresources.pages.dev")
+const siteUrl = Astro.site ?? new URL("https://developerresources.cyou")
 const requestedCanonical = canonical ?? Astro.url.pathname
 const canonicalPath = requestedCanonical === "/" ? "/" : requestedCanonical.replace(/\/+$/, "")
 const canonicalUrl = canonicalPath === "/" ? siteUrl.origin : new URL(canonicalPath, siteUrl).href

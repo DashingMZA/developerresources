@@ -1,6 +1,6 @@
 # DeveloperResources
 
-[DeveloperResources](https://developerresources.pages.dev) is a curated directory of genuinely useful free tools for developers, makers, and small teams.
+[DeveloperResources](https://developerresources.cyou) is a curated directory of genuinely useful free tools for developers, makers, and small teams.
 
 It focuses on products with a practical free tier — not just a short trial — and makes their limits, access requirements, and current pricing pages easy to find.
 
@@ -85,7 +85,7 @@ For [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/
 - Deploy command: `pnpm exec wrangler deploy`
 - Root directory: `/`
 
-After the first deployment, attach a custom domain from the Worker's **Settings → Domains & Routes** section. The placeholder site URL in `astro.config.mjs` (`https://developerresources.pages.dev`) should be updated when a custom domain is attached.
+After the first deployment, attach a custom domain from the Worker's **Settings → Domains & Routes** section. The site is live at `https://developerresources.cyou`, and that URL is set as the canonical site URL in `astro.config.mjs`.
 
 ## Contributing
 

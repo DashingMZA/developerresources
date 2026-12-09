@@ -2,7 +2,7 @@ import type { APIRoute } from "astro"
 import { categories, resources, sourceReviewedAt } from "../data/resources"
 import { blogPosts } from "../data/blog"
 
-const siteUrl = "https://developerresources.pages.dev"
+const siteUrl = "https://developerresources.cyou"
 
 const escapeXml = (value: string) => value
   .replaceAll("&", "&amp;")

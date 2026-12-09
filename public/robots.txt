@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://developerresources.pages.dev/sitemap.xml
+Sitemap: https://developerresources.cyou/sitemap.xml

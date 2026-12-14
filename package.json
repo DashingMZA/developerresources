@@ -4,7 +4,7 @@
     "url": "https://github.com/DashingMZA/developerresources/issues"
   },
   "dependencies": {
-    "astro": "7.4.14",
+    "astro": "7.5.0",
     "zod": "^4.6.7"
   },
   "description": "A curated directory of genuinely useful free tools for developers, makers, and small teams",

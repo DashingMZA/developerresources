@@ -44,8 +44,9 @@ const featuredResources = resources.filter((entry) => entry.featured && entry.sl
 const faviconUrl = getResourceFaviconUrl(resource)
 const hostname = new URL(resource.url).hostname
 const screenshotUrl = `https://api.sitelookeratter.com/screenshot?url=${encodeURIComponent(resource.url)}&device=desktop&format=webp&darkMode=true&removeCookies=true&blockAds=true&removeChat=true&removePopups=true`
+const reviewDate = resource.sourceReviewedAt ?? sourceReviewedAt
 const reviewedDate = new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric" }).format(
-  new Date(`${sourceReviewedAt}T12:00:00Z`),
+  new Date(`${reviewDate}T12:00:00Z`),
 )
 const pagePath = `/tools/${resource.slug}`
 const siteUrl = "https://developerresources.cyou"
@@ -60,7 +61,7 @@ const structuredData = {
       url: pageUrl,
       name: `${resource.name} free tier, limits and pricing`,
       description: pageDescription,
-      dateModified: sourceReviewedAt,
+      dateModified: reviewDate,
       inLanguage: "en",
       isPartOf: { "@id": `${siteUrl}/#website` },
       mainEntity: { "@id": `${pageUrl}#software` },
